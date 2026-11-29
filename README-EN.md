@@ -1,4 +1,4 @@
-[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README.md)
+[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README-VI.md)
 
 # Codex & Antigravity Session Manager
 
@@ -29,7 +29,7 @@ A Windows desktop application built with `pywebview` (Microsoft Edge WebView2) a
 
 ## Running from Source
 
-Install Python 3.12 (x64) and Microsoft Edge WebView2 Runtime, then run `start-standalone.cmd`. See [scripts/PORTABLE_BUILD.md](scripts/PORTABLE_BUILD.md) for packaging details and [README.md](README.md) for the complete Vietnamese documentation.
+Install Python 3.12 (x64) and Microsoft Edge WebView2 Runtime, then run `start-standalone.cmd`. See [scripts/PORTABLE_BUILD.md](scripts/PORTABLE_BUILD.md) for packaging details and [README.md](README-VI.md) for the complete Vietnamese documentation.
 
 ## License
 
