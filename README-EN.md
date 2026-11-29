@@ -1,36 +1,112 @@
-[![🇻🇳 Tiếng Việt](https://img.shields.io/badge/Language-Ti%E1%BA%BFng%20Vi%E1%BB%87t-1e293b?style=flat-square)](README-VI.md)
-
 # Codex & Antigravity Session Manager
 
-A Windows desktop application built with `pywebview` (Microsoft Edge WebView2) and a macOS Pastel UI to manage multiple Codex and Antigravity sessions under a single Windows user account. Includes an optional Rainmeter Quota AI skin (`rainmeter/QuotaAI`).
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4)](https://github.com/lowji194/codex-session-manager/releases)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB)](requirements.txt)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+A Windows desktop workspace for managing your own Codex and Antigravity sessions, checking quota and maintaining encrypted local backups. Built with Python, pywebview and Microsoft Edge WebView2.
+
+[Download](https://github.com/lowji194/codex-session-manager/releases) · [Build guide](scripts/PORTABLE_BUILD.md) · [Tiếng Việt](README-VI.md)
 
 ## Screenshots
 
-### Codex
-![Codex Session Manager](docs/screenshots/codex.png)
+| Codex | Antigravity |
+| --- | --- |
+| ![Codex](docs/screenshots/codex.png) | ![Antigravity](docs/screenshots/antigravity.png) |
 
-### Antigravity
-![Antigravity Session Manager](docs/screenshots/antigravity.png)
-
-### Rainmeter Quota AI
 ![Rainmeter Quota AI](docs/screenshots/rainmeter-quota-ai.png)
 
-## Highlights
+## Capabilities
 
-- Separate views for **Codex** (`SESSION` / `7-day` quota bars) and **Antigravity** (`GEM 5H / GEM 7D` and `3P 5H / 3P 7D`)
-- Save, search, restore, and safely sign out sessions with Windows DPAPI-encrypted backups (`tool/backups`)
-- Atomic file writes with rollback protection and automatic 5-minute quota refresh
-- CLI support for Rainmeter skin switching (`main.py --switch-email EMAIL`) and headless health checks (`--self-check`)
+| Feature | Description |
+| --- | --- |
+| Session library | Save, search and restore local sessions |
+| Quota dashboard | Codex session and seven-day quota; Antigravity model-group quota |
+| Backup protection | Windows DPAPI encryption tied to the Windows user |
+| Safe switching | Save the current session before restoring another; atomic file replacement |
+| Automatic refresh | Five-minute quota refresh with a short-lived in-memory cache |
+| Rainmeter | Optional Quota AI skin and desktop quota display |
+| Portable builds | Windows x64 offline and lite distributions |
 
-## Running Portable Builds (Windows x64)
+## Getting started
 
-1. Download the archive from [Releases](https://github.com/lowji194/codex-session-manager/releases) (`offline` includes bundled Python + WebView2 Fixed Runtime; `lite` uses system Edge WebView2 Runtime).
-2. Extract to a writable folder and launch `CodexSessionManager.exe` (keep `_internal` and `WebView2Runtime` next to the executable).
+### Portable package
 
-## Running from Source
+1. Select the appropriate archive from Releases.
+2. Extract the entire archive to a writable folder.
+3. Run CodexSessionManager.exe, keeping the bundled directories next to the executable.
 
-Install Python 3.12 (x64) and Microsoft Edge WebView2 Runtime, then run `start-standalone.cmd`. See [scripts/PORTABLE_BUILD.md](scripts/PORTABLE_BUILD.md) for packaging details and [README.md](README-VI.md) for the complete Vietnamese documentation.
+| Package | Requirements |
+| --- | --- |
+| Offline | Includes Python and WebView2 Fixed Runtime; Internet is still required for online quota checks |
+| Lite | Requires a compatible Microsoft Edge WebView2 Runtime already installed |
+
+Windows 10/11 x64 is the intended platform. Codex and Antigravity must be installed separately.
+
+### Run from source
+
+Install Python 3.12 x64 and Microsoft Edge WebView2 Runtime. Clone the repository and run the standalone launcher:
+
+```powershell
+git clone https://github.com/lowji194/codex-session-manager.git
+cd codex-session-manager
+.\start-standalone.cmd
+```
+
+The launcher creates a project-local virtual environment. See [the portable build guide](scripts/PORTABLE_BUILD.md) for packaging and build dependencies.
+
+## Typical workflow
+
+1. Select the application you want to manage.
+2. Review the current session and available quota.
+3. Save your session locally before performing a change.
+4. Select an existing backup and confirm restoration if required.
+5. Review the application state after it restarts.
+
+The tool manages existing authorized sessions. It does not create subscriptions, increase provider quotas or replace official sign-in.
+
+## Configuration and data
+
+| Setting | Purpose |
+| --- | --- |
+| CODEX_SESSION_MANAGER_DATA_DIR | Override the application's local data directory |
+| CODEX_SESSION_MANAGER_QUOTA_TTL | Configure quota cache lifetime in seconds (minimum 60) |
+| config.example.json | Template for optional local configuration |
+
+Backups are stored in the application data directory (normally tool/backups). DPAPI-encrypted session material is not portable between Windows accounts. Names, email addresses and quota metadata may remain readable in local backup records. Do not publish backup files, local OAuth configuration or screenshots containing personal account details.
+
+## Rainmeter integration
+
+See [Rainmeter Quota AI](rainmeter/QuotaAI/README.md) for installation and skin configuration. The integration is optional; the desktop application can run independently.
+
+## Verification and development
+
+```powershell
+python main.py --self-check
+python -m unittest discover -s tests
+```
+
+The self-check is intended to verify local application readiness without reading live sessions. The tests cover core behavior, atomic file replacement, Antigravity quota handling and portable packaging. See the build guide for executable verification.
+
+| Path | Responsibility |
+| --- | --- |
+| main.py | Desktop application and session management |
+| web/ | WebView interface |
+| scripts/ | Build and distribution tools |
+| rainmeter/QuotaAI/ | Optional desktop skin |
+| tests/ | Regression tests |
+
+## Troubleshooting
+
+- **Blank window:** check WebView2 installation and package layout.
+- **Backup cannot be saved:** verify Modify permissions on the data folder, not just Write.
+- **Quota unavailable:** check Internet access and account status; quota is provided by the corresponding service.
+- **Restore fails:** retain the previous backup and inspect local errors before trying again.
+
+## Security and limitations
+
+Use the application only with accounts you own or are authorized to administer. Session changes can close and reopen the target application. Local encryption protects stored data under the current Windows account, not against malicious software running as that user. Provider authentication and quota interfaces can change.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE). This independent utility is not affiliated with OpenAI or Google.
