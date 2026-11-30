@@ -107,6 +107,73 @@ The self-check is intended to verify local application readiness without reading
 
 Use the application only with accounts you own or are authorized to administer. Session changes can close and reopen the target application. Local encryption protects stored data under the current Windows account, not against malicious software running as that user. Provider authentication and quota interfaces can change.
 
+## Interface and provider behavior
+
+The web interface in web/ communicates asynchronously with the Python backend through window.pywebview.api. Windows uses the edgechromium WebView2 backend. Codex and Antigravity are separate provider views.
+
+- The sidebar selects the provider. Plan, session status and quota use distinct visual badges.
+- Quota bars represent the remaining percentage; colors reflect consumption. A zero balance is shown in red, including the seven-day window.
+- Saved sessions can be searched by name or email. Keyboard navigation supports selecting rows with Enter/Space and moving with arrow keys.
+- Restore, delete and sign-out require confirmation. The compact layout supports narrow windows and reduced-motion preferences.
+- The 1.1 interface introduced translucent pastel surfaces, compact overview strips, animated provider tabs and a dedicated confirmation dialog.
+- Refresh occurs every five minutes while the window is visible; returning to the window refreshes when due.
+
+### Antigravity quota
+
+| Group | Windows shown |
+| --- | --- |
+| Gemini | GEM 5H / GEM 7D |
+| Other models | 3P 5H / 3P 7D |
+
+The application displays the returned remaining percentage for current and saved sessions. Missing values are shown as unavailable rather than assumed to be 100%. The current-session label is separate from quota availability. Manual Refresh bypasses the cache. Optional OAuth configuration for credential refresh is described in config.example.json; keep personal configuration outside Git and release archives.
+
+### Portable package details
+
+The documented 1.2.0 offline Windows x64 package is extracted as a complete directory. Keep _internal and WebView2Runtime with CodexSessionManager.exe. Windows must have the .NET Framework components required by pythonnet/WinForms. If the target application runs elevated, an equally privileged process may be necessary; avoid elevation otherwise.
+
+The offline package includes its runtime, but network access remains necessary for live quota. Lite uses the installed WebView2 Runtime. Neither distribution bundles Codex or Antigravity accounts.
+
+The GitHub Actions build workflow creates ZIP artifacts for manual runs and version tags; see [portable build instructions](scripts/PORTABLE_BUILD.md). Artifacts and published releases are distinct.
+
+```powershell
+.\CodexSessionManager.exe --self-check --report "$env:TEMP\session-manager-check.json"
+```
+
+### Backup storage and quota lifecycle
+
+- The default backup directory is tool/backups; Antigravity backups are in its antigravity subdirectory.
+- The data directory override is CODEX_SESSION_MANAGER_DATA_DIR. The first run can migrate older .csm files from the former local application-data backup directory without overwriting existing files.
+- .csm files contain Windows DPAPI-protected session material. Name, email and quota metadata may remain readable for listing.
+- .agy backups contain encrypted Antigravity session/scope data, not conversations, cookies, project files or caches.
+- DPAPI decryption is tied to the Windows user who created the backup.
+- Quota is fetched from the provider using the authorized session; Codex may refresh its own expired session through its application server. Refreshed backups are encrypted again.
+- Quota results are cached in RAM for five minutes by default. CODEX_SESSION_MANAGER_QUOTA_TTL changes the cache lifetime (minimum 60 seconds). Manual synchronization bypasses the cache.
+- The app does not depend on 9router or the Rainmeter Cache.json file.
+
+### Safe state transitions and recovery
+
+| Operation | Protection |
+| --- | --- |
+| Restore | Back up the current session before replacing it |
+| Save again | Keep the newest backup for the same account; write it before removing duplicates |
+| Sign out | Back up before clearing local session state |
+| Provider restart | Close the relevant application before updating files, then reopen it |
+| Failed Antigravity update | Restore the previous credential/scope state |
+| Interrupted write | Temporary file followed by atomic replacement |
+| Windows file lock | Retry replacement up to six times (about 1.55 seconds); preserve the old file on failure |
+
+The application requires Modify permission on the backup directory and its files. Write alone may not permit atomic replacement and can result in WinError 5.
+
+### Rainmeter behavior
+
+The optional skin uses the JSON CLI bridge. Its current switching workflow remains Codex-oriented for compatibility, while the desktop application has separate provider views. The skin can display quota information and request an authorized local session switch; the application skips an already-active session and backs up before changing it. Refer to [the skin guide](rainmeter/QuotaAI/README.md).
+
 ## License
 
 [MIT](LICENSE). This independent utility is not affiliated with OpenAI or Google.
+
+## Support the project
+
+If this project is useful, consider starring the repository, reporting issues or supporting ongoing development.
+
+<p align="center"><a href="https://theloi.io.vn"><img src="https://raw.githubusercontent.com/lowji194/lowji194/main/assets/donate-qr.svg" alt="Support the maintainer" width="240"></a></p>
