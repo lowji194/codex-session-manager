@@ -8,6 +8,8 @@ A Windows desktop workspace for managing your own Codex and Antigravity sessions
 
 [Download](https://github.com/lowji194/codex-session-manager/releases) · [Build guide](scripts/PORTABLE_BUILD.md) · [Tiếng Việt](README-VI.md)
 
+![Codex & Antigravity Session Manager overview](docs/screenshots/cover-4x3.png)
+
 ## Screenshots
 
 | Codex | Antigravity |
